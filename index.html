@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Звездный фон с видео</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Звездный фон */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        /* Контейнер с видео */
+        .video-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 90vw;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            border: 2px solid #fff;
+            border-radius: 10px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        video:hover {
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            transition: all 0.3s ease;
+        }
+
+        /* Индикатор загрузки */
+        .loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #fff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        video.loading ~ .loading-indicator {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Звездный фон -->
+    <div class="stars" id="starsContainer"></div>
+
+    <!-- Видео по центру -->
+    <div class="video-container">
+        <div class="video-wrapper">
+           <video id="video1" autoplay muted loop src="logo1.mp4"></video>
+            <div class="loading-indicator">
+                <div class="spinner"></div>
+            </div>
+        </div>
+        <div class="video-wrapper">
+           <video id="video2" autoplay muted loop src="logo2.mp4"></video>
+            <div class="loading-indicator">
+                <div class="spinner"></div>
+            </div>
+        </div>
+        <div class="video-wrapper">
+            <video id="video3" autoplay muted loop src="logo3.mp4"></video>
+            <div class="loading-indicator">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Создание звезд
+        function createStars() {
+            const starsContainer = document.getElementById('starsContainer');
+            const numberOfStars = 150;
+
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                const size = Math.random() * 2 + 0.5;
+                const duration = Math.random() * 3 + 2;
+
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animation = `twinkle ${duration}s ease-in-out infinite`;
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Анимация мерцания звезд
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes twinkle {
+                0%, 100% { opacity: 0.3; }
+                50% { opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        createStars();
+
+        // Обработка видео загрузки
+        const videos = document.querySelectorAll('video');
+
+        videos.forEach(video => {
+            // Добавь здесь URL своих видео
+            // video.src = 'твое_видео.mp4';
+
+            // Показываем спиннер при загрузке
+            video.addEventListener('loadstart', () => {
+                video.classList.add('loading');
+            });
+
+            // Скрываем спиннер когда видео готово к воспроизведению
+            video.addEventListener('canplay', () => {
+                video.classList.remove('loading');
+            });
+
+            // Переподгрузка при ошибке
+            video.addEventListener('error', () => {
+                console.log('Ошибка загрузки видео');
+                // Можешь добавить повторную загрузку:
+                // setTimeout(() => video.load(), 2000);
+            });
+
+            // Постоянно проверяем статус загрузки
+            video.addEventListener('progress', () => {
+                const buffered = video.buffered;
+                if (buffered.length > 0) {
+                    console.log('Загружено:', (buffered.end(buffered.length - 1) / video.duration * 100).toFixed(2) + '%');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
